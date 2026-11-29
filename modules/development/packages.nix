@@ -8,6 +8,7 @@ with pkgs; [
   elixir (lib.lowPrio elixir-ls)
   
   nil niri playerctl ninja 
+  electrum
   
   zsh bash-completion tmux htop glances tree ncdu
   jq yq ripgrep ast-grep fd fzf bat less nano
@@ -60,7 +61,7 @@ with pkgs; [
   
   xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome
   
-  mesa-demos vulkan-tools nvidia-vaapi-driver libva-utils
+  mesa-demos vulkan-tools libva-utils
   
   python3Packages.python-lsp-server clang-tools
   arduino-ide openssl pkg-config uv

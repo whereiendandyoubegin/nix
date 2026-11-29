@@ -10,9 +10,13 @@
 
   boot = {
     loader = {
-      systemd-boot.enable = true;
-      systemd-boot.configurationLimit = 1;
+      # systemd-boot.enable = true;
+      # systemd-boot.configurationLimit = 1;
       efi.canTouchEfiVariables = true;
+    };
+    lanzaboote = {
+      enable = true;
+      pkiBundle = "/var/lib/sbctl";
     };
     blacklistedKernelModules = [ "kvm" "kvm_amd" ];
     # extraModulePackages = [ config.boot.kernelPackages.virtualbox ];
@@ -62,6 +66,7 @@
     xdg-desktop-portal
     xdg-desktop-portal-gnome
     xdg-desktop-portal-gtk
+    sbctl
   ];
 
   programs.zsh.enable = true;

@@ -21,6 +21,9 @@
       scale 1
       transform "normal"
       position x=0 y=0
+      hdr mode="on" {
+        reference-luminance 203
+      }
     }
     
     output "HDMI-A-2" {
@@ -35,10 +38,6 @@
       XDG_SESSION_TYPE "wayland"
       XDG_CURRENT_DESKTOP "niri"
       XDG_SESSION_DESKTOP "niri"
-      GBM_BACKEND "nvidia-drm"
-      __GLX_VENDOR_LIBRARY_NAME "nvidia"
-      LIBVA_DRIVER_NAME "nvidia"
-      WLR_NO_HARDWARE_CURSORS "1"
       NIXOS_OZONE_WL "1"
     }
 

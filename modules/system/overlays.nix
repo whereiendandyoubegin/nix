@@ -1,4 +1,4 @@
-{ pkgs, lib, nyxt-src, ... }:
+{ pkgs, lib, nyxt-src, inputs, ... }:
 let
   nyxtSubmodules = lib.importJSON ./nyxt-submodules.json;
 
@@ -10,7 +10,21 @@ in
 {
   nixpkgs.overlays = [
     (final: prev: {
-      nyxt = prev.nyxt.overrideAttrs (oldAttrs: {
+      niri = inputs.niri-spicy.packages.${prev.stdenv.hostPlatform.system}.niri.overrideAttrs (old: {
+        postUnpack = (old.postUnpack or "") + ''
+          cp -r ${inputs.smithay-spicy} smithay
+          chmod -R u+w smithay
+        '';
+        nativeBuildInputs = old.nativeBuildInputs ++ [ prev.cmake prev.python3 ];
+        buildInputs = old.buildInputs ++ [ prev.shaderc ];
+        env = (old.env or { }) // {
+          SHADERC_LIB_DIR = "${lib.getLib prev.shaderc}/lib";
+        };
+        dontUseCmakeConfigure = true;
+        doCheck = false;
+      });
+
+      nyxt =prev.nyxt.overrideAttrs (oldAttrs: {
         version = "unstable-${builtins.substring 0 7 nyxt-src.rev}";
         src = prev.runCommand "nyxt-src-with-submodules" { } ''
           cp -r ${nyxt-src} $out

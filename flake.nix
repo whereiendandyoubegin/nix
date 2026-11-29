@@ -53,13 +53,28 @@
     };
 
     nyxt-src = {
-      url = "github:atlas-engineer/nyxt";
+      url = "github:atlas-engineer/nyxt/d8e68c8cd1f264e1abace29c6c6e78b71d2611fe";
       flake = false;
     };
 
     nyxt-config = {
       url = "git+https://codeberg.org/kabouik/nyxt-config";
       flake = false;
+    };
+
+    niri-spicy = {
+      url = "github:losnoco/niri/1bfaa833dce073d53d9db72c2c12a77f452864eb";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    smithay-spicy = {
+      url = "github:losnoco/smithay/064e3066ea377ef8c628323031e5eb4632819c97";
+      flake = false;
+    };
+
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-darwin = {
@@ -73,11 +88,13 @@
       url = "github:acsandmann/rift/v0.7.2";
       flake = false;
     };
+
     freerdp-src = {
       url = "github:whereiendandyoubegin/freerdp";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-  };	
+ 
+  };
 
   outputs = { self, nixpkgs, home-manager, caelestia, fenix, nyxt-src, nix-darwin, ... }@inputs:
     let
@@ -101,10 +118,11 @@
           inherit system;
           specialArgs = { inherit inputs fenix nyxt-src; };
           modules = [
+            inputs.lanzaboote.nixosModules.lanzaboote
             ./modules/system/overlays.nix
             ./hosts/desktop/configuration.nix
             ./modules/system/nix.nix
-            ./modules/hardware/nvidia.nix
+            ./modules/hardware/amd.nix
             ./modules/hardware/bluetooth.nix
             ./modules/hardware/audio.nix
             ./modules/desktop/niri.nix
