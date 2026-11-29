@@ -420,6 +420,26 @@
         "type": "github"
       }
     },
+    "freerdp-src": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795974263,
+        "narHash": "sha256-LLUVZ3Mpwp8EUZMvytLdzFma9k2BYrzVxoh/okHs2Bc=",
+        "owner": "whereiendandyoubegin",
+        "repo": "freerdp",
+        "rev": "83ee4739fde9d9f1bf8cd41a51d911d1f57768b7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "whereiendandyoubegin",
+        "repo": "freerdp",
+        "type": "github"
+      }
+    },
     "gitYazi": {
       "flake": false,
       "locked": {
@@ -994,6 +1014,7 @@
         "dank-material-shell": "dank-material-shell",
         "dms-registry": "dms-registry",
         "fenix": "fenix",
+        "freerdp-src": "freerdp-src",
         "home-manager": "home-manager_2",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs_3",

@@ -34,6 +34,7 @@
     
     inputs.fenix.packages.${system}.stable.completeToolchain
     inputs.claude-code-nix.packages.${system}.default
+    inputs.freerdp-src.packages.${system}.default
   
   ];
 }

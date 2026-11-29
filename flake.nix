@@ -73,6 +73,10 @@
       url = "github:acsandmann/rift/v0.7.2";
       flake = false;
     };
+    freerdp-src = {
+      url = "github:whereiendandyoubegin/freerdp";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };	
 
   outputs = { self, nixpkgs, home-manager, caelestia, fenix, nyxt-src, nix-darwin, ... }@inputs:
