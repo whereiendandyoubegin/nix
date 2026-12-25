@@ -86,6 +86,15 @@
         inherit system;
         config.allowUnfree = true;
       };
+
+      vm = import ./generators/vms/mac/nixos.nix {
+        inherit nixpkgs;
+        name = "vm";
+        flake = self;
+        specialArgs = { inherit inputs; };
+        modules = [ ./hosts/vm/configuration.nix ];
+        memory = 10240;
+      };
     in {
       nixosConfigurations = {
         dan-nix = nixpkgs.lib.nixosSystem {
@@ -115,6 +124,8 @@
             }
           ];
         };	
+
+        vm = vm.nixos;
       };
 
       darwinConfigurations."mbp" = nix-darwin.lib.darwinSystem {
@@ -136,6 +147,11 @@
          ];
        };      
 	
+
+      packages.aarch64-darwin = {
+        vm = vm.launcher;
+        vm-image = vm.image;
+      };
 
       homeConfigurations."dan@dan-nix" = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
