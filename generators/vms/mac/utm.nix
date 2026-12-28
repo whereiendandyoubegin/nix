@@ -3,12 +3,19 @@
   pkgs, # host package set (aarch64-darwin)
   name,
   image, 
+  # What `nix build` is given to produce the image. Naming a flake output here
+  # keeps the guest system out of the launcher's own evaluation.
+  imageInstallable ? "${builtins.unsafeDiscardOutputDependency image.drvPath}^out",
   imageFile ? "", 
   memory ? 8192, 
   cores ? 0, # 0 = all
-  diskSize ? "256G", # how far the disk may grow  dataDisks ? { },
+  diskSize ? "256G", # how far the disk may grow
+  dataDisks ? { },
+  resolution ? null, # "WIDTHxHEIGHT" the display opens at; null follows the UTM window
   retina ? true,
-  dynamicResolution ? true,
+  # "Shared" is fastest but dead while a VPN like Mullvad blocks the Mac's
+  # local network; "Emulated" goes out through the Mac like any other app.
+  networkMode ? "Shared",
   icon ? "linux",
   directory ? "VMs", 
   extraQemuArgs ? [ ],
@@ -30,6 +37,17 @@ let
 
   macHash = builtins.hashString "sha256" "${name}/mac";
   macAddress = "52:54:00:" + lib.concatMapStringsSep ":" (i: builtins.substring i 2 macHash) [ 0 2 4 ];
+
+  # The display's preferred mode, which is what a Wayland compositor picks.
+  resolutionArgs = lib.optionals (resolution != null) (
+    let
+      size = lib.splitString "x" resolution;
+    in
+    [
+      "-global" "virtio-gpu-device.xres=${builtins.elemAt size 0}"
+      "-global" "virtio-gpu-device.yres=${builtins.elemAt size 1}"
+    ]
+  );
 
   config = {
     Backend = "QEMU";
@@ -64,13 +82,14 @@ let
       RTCLocalTime = false;
       PS2Controller = false;
       DebugLog = false;
-      AdditionalArguments = [ "-device" "virtio-balloon-pci,free-page-reporting=on" ] ++ extraQemuArgs;
+      AdditionalArguments =
+        [ "-device" "virtio-balloon-pci,free-page-reporting=on" ] ++ resolutionArgs ++ extraQemuArgs;
     };
 
     Display = [
       {
         Hardware = "virtio-gpu-gl-pci";
-        DynamicResolution = dynamicResolution;
+        DynamicResolution = resolution == null;
         NativeResolution = retina;
         UpscalingFilter = "Linear";
         DownscalingFilter = "Linear";
@@ -88,7 +107,7 @@ let
 
     Network = [
       {
-        Mode = "Shared";
+        Mode = networkMode;
         Hardware = "virtio-net-pci";
         MacAddress = macAddress;
         IsolateFromHost = false;
@@ -118,13 +137,12 @@ let
 
   spec = pkgs.writeText "${name}-utm.json" (
     builtins.toJSON {
-      inherit name uuid directory imageFile diskName diskSize plist;
+      inherit name uuid directory imageInstallable imageFile diskName diskSize plist;
       dataDisks = lib.mapAttrsToList (disk: options: {
         name = "${disk}.qcow2";
         inherit (options) size;
         mkfs = options.mkfs or null;
       }) dataDisks;
-      imageDrv = builtins.unsafeDiscardOutputDependency image.drvPath;
       app = utmApp;
       efiVars = "${utmApp}/Contents/Resources/qemu/edk2-arm-vars.fd";
     }
@@ -139,7 +157,7 @@ pkgs.writers.writeNuBin name
   }
   ''
     def build-image [spec: record] {
-      let out = ^nix build --no-link --print-out-paths $"($spec.imageDrv)^out"
+      let out = ^nix build --no-link --print-out-paths $spec.imageInstallable
       let out = $out | str trim
       if ($spec.imageFile | is-empty) { $out } else { $out | path join $spec.imageFile }
     }
@@ -189,6 +207,26 @@ pkgs.writers.writeNuBin name
       mv -f $fresh $disk
     }
 
+    # UTM reads config.plist once, when it loads the bundle, so a changed one
+    # only takes effect after UTM restarts.
+    def sync-config [spec: record, bundle: path] {
+      let target = $bundle | path join config.plist
+      if (open --raw $target) == (open --raw $spec.plist) { return }
+      let running = ^utmctl list | lines | skip 1 | where { |vm| $vm !~ ' stopped ' }
+      if ($running | is-not-empty) {
+        print "The VM's settings have changed; shut down every UTM VM and run this again to apply them."
+        return
+      }
+      print "applying changed VM settings (restarts UTM)"
+      open --raw $spec.plist | save --raw --force $target
+      ^osascript -e 'quit app "UTM"'
+      for _ in 1..30 {
+        if (^pgrep -x UTM | complete).exit_code != 0 { return }
+        sleep 1sec
+      }
+      error make { msg: "UTM did not quit; quit it by hand and run this again." }
+    }
+
     def start [spec: record] {
       # A bundle UTM has not seen before takes a moment to show up.
       for _ in 1..60 {
@@ -210,9 +248,12 @@ pkgs.writers.writeNuBin name
       if not ($bundle | path exists) {
         print $"creating ($bundle)"
         create $spec $bundle
-      } else if $action == "reimage" {
-        print $"replacing the system disk of ($bundle)"
-        reimage $spec $bundle
+      } else {
+        if $action == "reimage" {
+          print $"replacing the system disk of ($bundle)"
+          reimage $spec $bundle
+        }
+        sync-config $spec $bundle
       }
       ^/usr/bin/open -a $spec.app $bundle
       start $spec

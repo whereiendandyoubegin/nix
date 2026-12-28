@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 with pkgs; [
-  rio fuzzel wl-clipboard
+  rio fuzzel wl-clipboard nyxt
 
   git github-cli helix yazi
 

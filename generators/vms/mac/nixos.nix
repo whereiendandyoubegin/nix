@@ -6,7 +6,7 @@
   hostSystem ? "aarch64-darwin",
   guestSystem ? "aarch64-linux",
   flake ? null, 
-  resolution ? null, 
+  imageOutput ? null, # the flake output that is `image`, e.g. "vm-image"
   homeSize ? "256G", 
   ...
 }@args:
@@ -47,7 +47,6 @@ let
       };
 
       hardware.graphics.enable = true;
-      boot.kernelParams = lib.optional (resolution != null) "video=Virtual-1:${resolution}";
 
       services.qemuGuest.enable = true; 
       services.spice-vdagentd.enable = true; 
@@ -76,7 +75,6 @@ in
       pkgs = hostPkgs;
       inherit name image;
       icon = "nixos";
-      dynamicResolution = resolution == null;
       dataDisks.home = {
         size = homeSize;
         mkfs = [
@@ -91,6 +89,9 @@ in
         ];
       };
     }
+    // lib.optionalAttrs (flake != null && imageOutput != null) {
+      imageInstallable = "${flake}#${imageOutput}";
+    }
     // removeAttrs args [
       "nixpkgs"
       "modules"
@@ -98,7 +99,7 @@ in
       "hostSystem"
       "guestSystem"
       "flake"
-      "resolution"
+      "imageOutput"
       "homeSize"
     ]
   );
