@@ -43,7 +43,7 @@
     };
 
     nu_plugin_typetree = {
-      url = "github:whereiendandyoubegin/nu_plugin_typetree";
+      url = "github:whereiendandyoubegin/nu_plugin_typetree/0.117.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -128,6 +128,7 @@
             ./modules/desktop/niri.nix
             ./modules/desktop/plasma.nix
             ./modules/development/virtualisation.nix
+            ./modules/development/ollama.nix
             ./modules/system/kernel.nix
 
             home-manager.nixosModules.home-manager

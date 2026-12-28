@@ -20,6 +20,26 @@
 
   services.rift.enable = true;
 
+  programs.aichat = {
+    enable = true;
+    settings = {
+      model = "dan-nix:qwen3:14b";
+      clients = [
+        {
+          type = "openai-compatible";
+          name = "dan-nix";
+          api_base = "http://dan-nix:11434/v1";
+          api_key = "ollama";
+          models = [
+            { name = "qwen3:14b"; max_input_tokens = 16384; }
+            { name = "nomic-embed-text"; type = "embedding"; default_chunk_size = 1000; max_batch_size = 50; }
+          ];
+        }
+      ];
+      rag_embedding_model = "dan-nix:nomic-embed-text";
+    };
+  };
+
   home.stateVersion = "26.05";
   home.packages = with pkgs; [
     git python3 llvm lld ninja tree 

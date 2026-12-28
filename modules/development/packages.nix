@@ -8,7 +8,7 @@ with pkgs; [
   elixir (lib.lowPrio elixir-ls)
   
   nil niri playerctl ninja 
-  electrum
+  # electrum
   
   zsh bash-completion tmux htop glances tree ncdu
   jq yq ripgrep ast-grep fd fzf bat less nano

@@ -53,18 +53,18 @@ in
   ];
 
   compiled = [
-    {
-      owner = "thomasschafer";
-      repo = "scooter.hx";
-      rev = "2d4c9244fd184c16fc1e351f5c5bebc2519aeac8";
-      hash = "sha256-YZakZAUHDAk48GCdgUbIM7c2u42nWll1V9ug5WanBD0=";
-      id = "scooter.hx";
-      source = "scooter.scm";
-      support_files = [
-        "ui/window.scm"
-      ];
-      public_commands = [ "scooter" "scooter-new" ];
-    }
+    # {
+    #   owner = "thomasschafer";
+    #   repo = "scooter.hx";
+    #   rev = "2d4c9244fd184c16fc1e351f5c5bebc2519aeac8";
+    #   hash = "sha256-YZakZAUHDAk48GCdgUbIM7c2u42nWll1V9ug5WanBD0=";
+    #   id = "scooter.hx";
+    #   source = "scooter.scm";
+    #   support_files = [
+    #     "ui/window.scm"
+    #   ];
+    #   public_commands = [ "scooter" "scooter-new" ];
+    # }
   ];
 
   steelBumped = [

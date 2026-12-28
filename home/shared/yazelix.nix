@@ -276,6 +276,11 @@ in
       "${helixConfigSrc}/cogs/themes/spacemacs.scm";
   };
 
+  home.packages = with pkgs; [
+    ghc
+    haskell-language-server
+  ];
+
   programs.yazelix = {
     enable = true;
 
