@@ -108,9 +108,26 @@
         inherit nixpkgs;
         name = "vm";
         flake = self;
-        specialArgs = { inherit inputs; };
-        modules = [ ./hosts/vm/configuration.nix ];
+        imageOutput = "vm-image";
+        specialArgs = { inherit inputs nyxt-src; };
+        modules = [
+          ./modules/system/overlays.nix
+          ./hosts/vm/configuration.nix
+
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = ".backup";
+              users.dan = import ./home/vm;
+              extraSpecialArgs = { inherit inputs; };
+            };
+          }
+        ];
         memory = 10240;
+        resolution = "3024x1964"; # the MacBook's panel
+        networkMode = "Emulated"; # keeps the guest online while Mullvad is connected
       };
     in {
       nixosConfigurations = {
